@@ -1,6 +1,7 @@
 package autonova.structure.options
 
 import java.math.BigDecimal
+import java.math.RoundingMode
 
 // Partie B.1 : le décorateur abstrait. Il EST un IVehicule ; à vous de faire qu'il en CONTIENNE un.
 // (Kotlin : un simple paramètre de constructeur n'est pas visible dans les propriétés de la classe.
@@ -31,4 +32,6 @@ class Attelage(vehicule: IVehicule) : Option(vehicule) {
 
 // Partie B.3
 class ExtensionGarantie(vehicule: IVehicule) : Option(vehicule) {
+    override val description: String get() = super.description+" + garantie 5 ans"
+    override val prixHt: BigDecimal get() = (super.prixHt* BigDecimal(1.05)).setScale(2, RoundingMode.HALF_UP)
 }
