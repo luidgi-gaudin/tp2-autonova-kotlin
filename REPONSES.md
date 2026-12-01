@@ -101,11 +101,33 @@ La conversion doit donc être faite le plus tard possible, à la frontière avec
 
 ## Partie B · Decorator
 
-4.
+4. Par héritage, il faudrait une classe par combinaison possible. Chaque option est soit prise, soit pas prise : avec 4 options, ça fait 2⁴ = 16 combinaisons par modèle (de « aucune option » à « les 4 options »). Pour 3 modèles : 3 × 16 = **48 classes** (`AsterE`, `AsterEAvecGps`, `AsterEAvecGpsEtToit`, …, `LynxAvecGpsToitAttelageGarantie`). Et ce compte est encore trop optimiste :
 
-5.
+- l'ordre compte pour la garantie (question 5) : « GPS puis garantie » et « garantie puis GPS » n'ont pas le même prix, il faudrait donc encore plus de classes ;
+- une option peut être prise deux fois (test B2, `Gps(Gps(Lynx))`) : le nombre de combinaisons devient infini, impossible à couvrir par héritage ;
+- chaque nouvelle option double le nombre de classes (5 options → 3 × 2⁵ = 96).
 
-6.
+J'en ai écrit **5** : la classe abstraite `Option` et les 4 décorateurs `Gps`, `ToitOuvrant`, `Attelage` et `ExtensionGarantie`. La classe `Modele` était fournie, et les 3 modèles en sont des instances, pas des classes. Toutes les combinaisons s'obtiennent en empilant les décorateurs à l'exécution : avec n options, il faut n classes au lieu de 2ⁿ.
+
+5. Chaque décorateur calcule son prix à partir du prix de ce qu'il enveloppe. Les options à prix fixe *ajoutent* un montant, mais la garantie *multiplie* : elle coûte 5 % de ce qu'elle enveloppe. Son prix dépend donc de ce qu'il y a en dessous d'elle :
+
+- `ExtensionGarantie(Gps(AsterE))` : la garantie enveloppe la voiture **avec** le GPS, soit (24 900 + 450) × 1,05 = **26 617,50 €**. La garantie couvre aussi le GPS.
+- `Gps(ExtensionGarantie(AsterE))` : la garantie n'enveloppe que la voiture nue, soit 24 900 × 1,05 + 450 = 26 145 + 450 = **26 595 €**. Le GPS est ajouté après, sans être garanti.
+
+La différence de 22,50 € correspond aux 5 % du GPS (450 × 0,05). Une suite d'additions donne le même résultat dans n'importe quel ordre, mais pas un mélange d'additions et de multiplications.
+
+Le choix de l'ordre est une décision commerciale, mais le plus logique est de mettre la garantie **en dernier** : elle couvre alors le véhicule complet, avec toutes ses options (un GPS ou un toit ouvrant peuvent aussi tomber en panne). Surtout, le prix ne doit pas dépendre de l'ordre dans lequel le client a coché les cases : deux clients qui choisissent les mêmes options doivent payer le même prix.
+
+Pour l'imposer, il faut agir dans le `Configurateur`, qui est le seul point d'entrée du site. Aujourd'hui, `appliquer` suit l'ordre des codes reçus, donc `["GAR5", "GPS"]` et `["GPS", "GAR5"]` donnent deux prix différents. Il faudrait appliquer `GAR5` après toutes les autres options, quelle que soit sa place dans la liste (par exemple en déplaçant `GAR5` à la fin avant d'appliquer les codes), ou bien refuser une liste où `GAR5` n'est pas en dernier. Le test B4 reste valable, puisque sa liste `["GPS", "TOIT", "GAR5"]` a déjà la garantie en dernier.
+
+6. Deux fichiers, et uniquement en ajoutant du code :
+
+- `Options.kt` : ajouter une classe `Jantes19` qui hérite de `Option` et redéfinit `description` (`" + jantes 19 pouces"`) et `prixHt` (+ 1 200 €), sur le modèle de `Gps`. On pourrait aussi la mettre dans son propre fichier `Jantes19.kt` : `Options.kt` ne serait alors même pas modifié.
+- `Configurateur.kt` : ajouter une ligne dans la map, par exemple `"J19" to { v: IVehicule -> Jantes19(v) }`. Comme il n'y a ni `when` ni `if` par code, aucune autre ligne n'est à toucher.
+
+Rien d'autre ne change : ni `IVehicule`, ni `Modele`, ni `Option`, ni les autres options, ni les lots. C'est le principe ouvert/fermé : on étend le programme en ajoutant une classe, sans modifier le code qui marche déjà. On ajouterait aussi un test pour la nouvelle option.
+
+Attention au choix du code : il ne faut pas l'appeler `"JANTES"`. Le test B4 « Un code inconnu est refusé » utilise justement `"JANTES"` comme exemple de code inconnu, et il échouerait.
 
 ## Partie C · Composite
 
