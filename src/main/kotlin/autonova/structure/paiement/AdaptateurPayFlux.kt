@@ -8,7 +8,7 @@ import java.math.BigDecimal
 class AdaptateurPayFlux(private val payFlux: PayFluxClient) : IServicePaiement {
     override fun payer(moyen: String, montantEuros: BigDecimal): ResultatPaiement =
         try{
-            val codeReponse = payFlux.debit(moyen, (montantEuros*(100).toBigDecimal()).toLong(), "EUR")
+            val codeReponse = payFlux.debit(moyen, (montantEuros * BigDecimal(100)).toLong(), "EUR")
             when(codeReponse){
                 0 -> { ResultatPaiement(StatutPaiement.Accepte, "Paiement accepté")}
                 51 -> { ResultatPaiement(StatutPaiement.Refuse, "Plafond de la carte dépassé")}
