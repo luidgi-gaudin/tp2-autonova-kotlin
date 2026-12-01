@@ -13,10 +13,10 @@ interface IElementVendable {
 
 // Partie C.1 : la feuille
 class VehiculeVendu(private val vehicule: IVehicule) : IElementVendable {
-    override val nom: String get() = TODO("Partie C.1")
-    override val prixHt: BigDecimal get() = TODO("Partie C.1")
-    override val nombreVehicules: Int get() = TODO("Partie C.1")
-    override fun lignes(niveau: Int): List<String> = TODO("Partie C.1")
+    override val nom: String get() = vehicule.description
+    override val prixHt: BigDecimal get() = vehicule.prixHt
+    override val nombreVehicules: Int get() = 1
+    override fun lignes(niveau: Int): List<String> = TODO("Partie C.3")
 }
 
 // Partie C.2 : le composite
