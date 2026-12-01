@@ -4,20 +4,20 @@ package autonova.structure.options
 object Configurateur {
     fun appliquer(vehicule: IVehicule, codes: Iterable<String>): IVehicule {
 
-        var _vehicule: IVehicule = vehicule
+        var vehicule: IVehicule = vehicule
 
         val options: Map<String, (IVehicule) -> IVehicule> = mapOf(
-            "GPS" to {_vehicule: IVehicule -> Gps(_vehicule) },
-            "TOIT" to {_vehicule: IVehicule -> ToitOuvrant(_vehicule)},
-            "ATT" to {_vehicule: IVehicule -> Attelage(_vehicule)},
-            "GAR5" to{_vehicule: IVehicule ->  ExtensionGarantie(_vehicule)}
+            "GPS" to {v: IVehicule -> Gps(v) },
+            "TOIT" to {v: IVehicule -> ToitOuvrant(v)},
+            "ATT" to {v: IVehicule -> Attelage(v)},
+            "GAR5" to{v: IVehicule ->  ExtensionGarantie(v)}
         )
 
         for (code: String in codes) {
             val option = options[code]?: throw IllegalArgumentException(code)
-            _vehicule = option(_vehicule)
+            vehicule = option(vehicule)
         }
-        return _vehicule
+        return vehicule
 
     }
 }
