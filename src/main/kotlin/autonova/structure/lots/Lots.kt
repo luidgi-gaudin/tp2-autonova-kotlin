@@ -9,6 +9,8 @@ interface IElementVendable {
     val prixHt: BigDecimal
     val nombreVehicules: Int
     fun lignes(niveau: Int = 0): List<String>
+
+    fun contient(element: IElementVendable): Boolean
 }
 
 // Partie C.1 : la feuille
@@ -18,6 +20,8 @@ class VehiculeVendu(private val vehicule: IVehicule) : IElementVendable {
     override val nombreVehicules: Int get() = 1
     override fun lignes(niveau: Int): List<String> =
         listOf("  ".repeat(niveau) + "$nom : ${prixHt.toPlainString()} €")
+
+    override fun contient(element: IElementVendable): Boolean = this === element
 }
 
 // Partie C.2 : le composite
@@ -27,6 +31,7 @@ class Lot(override val nom: String) : IElementVendable {
     val elements: List<IElementVendable> get() = _elements
 
     fun ajouter(element: IElementVendable): Lot {
+        check(!element.contient(this)) { "Le lot « $nom » ne peut pas se contenir lui-même" }
         _elements.add(element)
         return this
     }
@@ -57,5 +62,13 @@ class Lot(override val nom: String) : IElementVendable {
             resultat.addAll(element.lignes(niveau+1))
         }
         return resultat
+    }
+
+    override fun contient(element: IElementVendable): Boolean {
+        if (this === element) return true
+        for (e in _elements) {
+            if (e.contient(element)) return true
+        }
+        return false
     }
 }
