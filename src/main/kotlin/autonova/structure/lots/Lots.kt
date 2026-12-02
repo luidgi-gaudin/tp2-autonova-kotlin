@@ -25,13 +25,28 @@ class Lot(override val nom: String) : IElementVendable {
 
     val elements: List<IElementVendable> get() = _elements
 
-    fun ajouter(element: IElementVendable): Lot = TODO("Partie C.2")
+    fun ajouter(element: IElementVendable): Lot {
+        _elements.add(element)
+        return this
+    }
 
     fun ajouter(vehicule: IVehicule): Lot = ajouter(VehiculeVendu(vehicule))
 
-    override val prixHt: BigDecimal get() = TODO("Partie C.2")
+    override val prixHt: BigDecimal get() {
+        var prixHt = BigDecimal.ZERO
+        for (element in _elements) {
+            prixHt += element.prixHt
+        }
+        return prixHt
+    }
 
-    override val nombreVehicules: Int get() = TODO("Partie C.2")
+    override val nombreVehicules: Int get() {
+        var nbVehicules = 0
+        for (element in _elements) {
+            nbVehicules += element.nombreVehicules
+        }
+        return nbVehicules
+    }
 
     // Partie C.3
     override fun lignes(niveau: Int): List<String> = TODO("Partie C.3")
