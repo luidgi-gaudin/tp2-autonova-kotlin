@@ -16,7 +16,8 @@ class VehiculeVendu(private val vehicule: IVehicule) : IElementVendable {
     override val nom: String get() = vehicule.description
     override val prixHt: BigDecimal get() = vehicule.prixHt
     override val nombreVehicules: Int get() = 1
-    override fun lignes(niveau: Int): List<String> = TODO("Partie C.3")
+    override fun lignes(niveau: Int): List<String> =
+        listOf("  ".repeat(niveau) + "$nom : ${prixHt.toPlainString()} €")
 }
 
 // Partie C.2 : le composite
@@ -49,5 +50,12 @@ class Lot(override val nom: String) : IElementVendable {
     }
 
     // Partie C.3
-    override fun lignes(niveau: Int): List<String> = TODO("Partie C.3")
+    override fun lignes(niveau: Int): List<String> {
+        val resultat = mutableListOf<String>()
+        resultat.add("  ".repeat(niveau) + "$nom ($nombreVehicules véhicules) : ${prixHt.toPlainString()} €")
+        for (element in _elements) {
+            resultat.addAll(element.lignes(niveau+1))
+        }
+        return resultat
+    }
 }
